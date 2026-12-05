@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>쉬운방송 세미나</title>
+<style>
+  @font-face { font-family: "Pretendard Variable"; src: url("fonts/PretendardVariable.woff2") format("woff2-variations"); font-weight: 45 920; font-display: block; }
+  :root { --cream:#f4efe6; --paper:#fbf8f2; --ink:#15171c; --dim:rgba(21,23,28,.62); --line:rgba(21,23,28,.12); --red:#e5383b; --amber:#f2b441; --green:#16a34a; --dark:#0f1115; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; word-break: keep-all; -webkit-font-smoothing: antialiased; color: var(--ink); }
+  /* 1920×1080으로 그리고 창 크기에 맞춰 줄인다 */
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; }
+  .slide { position: absolute; inset: 0; background: var(--cream); padding: 100px 130px; display: none; overflow: hidden; }
+  .slide.on { display: block; animation: in .35s ease both; }
+  @keyframes in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .slide.on { animation: none; } }
+  .dot { display: inline-block; width: .26em; height: .26em; border-radius: 50%; background: var(--red); vertical-align: .14em; margin-right: .14em; }
+  .kicker { font-size: 30px; font-weight: 800; letter-spacing: .06em; color: var(--red); margin: 0 0 22px; }
+  h1 { font-size: 150px; line-height: 1.04; letter-spacing: -0.05em; font-weight: 900; margin: 0; }
+  h2 { font-size: 80px; line-height: 1.12; letter-spacing: -0.045em; font-weight: 900; margin: 0 0 34px; }
+  h3 { font-size: 46px; letter-spacing: -0.035em; margin: 0 0 12px; font-weight: 850; }
+  p, li { font-size: 38px; line-height: 1.55; letter-spacing: -0.02em; }
+  .lead { font-size: 46px; color: var(--dim); font-weight: 600; line-height: 1.45; margin: 0; }
+  .dim { color: var(--dim); }
+  b.r { color: var(--red); }
+  ul.big { list-style: none; padding: 0; margin: 0; }
+  ul.big li { position: relative; padding-left: 56px; margin: 0 0 22px; font-weight: 600; }
+  ul.big li::before { content: ""; position: absolute; left: 6px; top: 22px; width: 18px; height: 18px; border-radius: 50%; background: var(--red); }
+  ul.big li small { display: block; font-size: 30px; font-weight: 500; color: var(--dim); }
+  /* 화면 그림 */
+  .shot { border-radius: 22px; overflow: hidden; background: #000; box-shadow: 0 40px 90px rgba(21,23,28,.32); }
+  .shot img { display: block; width: 100%; }
+  .phone { border-radius: 54px; border: 14px solid #0b0c10; overflow: hidden; box-shadow: 0 40px 90px rgba(21,23,28,.32); background: #000; }
+  .phone img { display: block; width: 100%; }
+  /* 나누어 놓기 */
+  .split { display: grid; grid-template-columns: 1fr 1.25fr; gap: 80px; align-items: center; height: 100%; }
+  .split.r { grid-template-columns: 1.3fr 1fr; }
+  .split.phoneR { grid-template-columns: 1.4fr .6fr; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+  .cards.two { grid-template-columns: repeat(2, 1fr); }
+  .cards.four { grid-template-columns: repeat(4, 1fr); }
+  .card { background: var(--paper); border-radius: 26px; padding: 40px 38px; }
+  .card h3 { font-size: 42px; }
+  .card p { font-size: 31px; color: var(--dim); margin: 0; line-height: 1.5; }
+  .card .n { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--ink); color: var(--cream); font-size: 32px; font-weight: 900; margin-bottom: 22px; }
+  .card.hot { background: #fff; outline: 4px solid var(--red); }
+  .cards.tight .card { padding: 30px 32px; }
+  .cards.tight .card h3 { font-size: 36px; margin-bottom: 8px; }
+  .cards.tight .card p { font-size: 27px; }
+  .ico { font-size: 50px; line-height: 1; margin-bottom: 16px; display: block; }
+  /* 어두운 장(구간 시작) */
+  .slide.darkbg { background: var(--dark); color: var(--cream); }
+  .slide.darkbg .lead { color: rgba(244,239,230,.7); }
+  .slide.darkbg .kicker { color: var(--amber); }
+  .slide.darkbg .card { background: rgba(255,255,255,.06); }
+  .slide.darkbg .card p { color: rgba(244,239,230,.72); }
+  .secnum { position: absolute; right: 120px; bottom: 40px; font-size: 420px; font-weight: 900; letter-spacing: -0.06em; line-height: 1; color: rgba(244,239,230,.07); }
+  /* 말풍선 */
+  .callwrap { position: relative; }
+  .call { position: absolute; background: var(--red); color: #fff; font-size: 28px; font-weight: 800; padding: 12px 22px; border-radius: 16px; white-space: nowrap; box-shadow: 0 10px 24px rgba(0,0,0,.35); }
+  .call.amber { background: var(--amber); color: #1b1400; }
+  .call::after { content: ""; position: absolute; width: 18px; height: 18px; background: inherit; transform: rotate(45deg); }
+  .call.down::after { bottom: -8px; left: 30px; } .call.up::after { top: -8px; left: 30px; } .call.left::after { left: -8px; top: 18px; } .call.right::after { right: -8px; top: 18px; }
+  /* 그림 위 번호 */
+  .mk { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: var(--red); color: #fff; font-size: 32px; font-weight: 900; display: grid; place-items: center; border: 4px solid #fff; box-shadow: 0 8px 20px rgba(0,0,0,.45); }
+  ol.legend { list-style: none; padding: 0; margin: 0; counter-reset: lg; }
+  ol.legend li { counter-increment: lg; position: relative; padding-left: 70px; margin: 0 0 20px; font-size: 32px; font-weight: 700; line-height: 1.35; }
+  ol.legend li::before { content: counter(lg); position: absolute; left: 0; top: -2px; width: 48px; height: 48px; border-radius: 50%; background: var(--red); color: #fff; font-size: 26px; font-weight: 900; display: grid; place-items: center; }
+  ol.legend li small { display: block; font-size: 26px; font-weight: 500; color: var(--dim); }
+  /* 순서표 */
+  .timeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: 30px; }
+  .tl { position: relative; padding: 0 18px 0 0; }
+  .tl .t { font-size: 34px; font-weight: 900; color: var(--red); }
+  .tl .bar { height: 10px; background: var(--ink); margin: 18px 0 26px; border-radius: 5px; position: relative; }
+  .tl .bar::after { content: ""; position: absolute; left: 0; top: -9px; width: 28px; height: 28px; border-radius: 50%; background: var(--red); border: 5px solid var(--cream); }
+  .tl b { display: block; font-size: 38px; margin-bottom: 10px; }
+  .tl span { font-size: 29px; color: var(--dim); line-height: 1.45; display: block; }
+  /* 이야기 칸 */
+  .story { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+  .story .card h3 { font-size: 38px; } .story .card p { font-size: 30px; }
+  .tag { display: inline-block; font-size: 24px; font-weight: 800; padding: 6px 16px; border-radius: 12px; background: var(--ink); color: var(--cream); margin-bottom: 18px; }
+  .tag.red { background: var(--red); } .tag.green { background: var(--green); } .tag.amber { background: var(--amber); color: #1b1400; }
+  /* 비교표 */
+  table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 30px; background: var(--paper); border-radius: 24px; overflow: hidden; }
+  table.cmp th, table.cmp td { padding: 17px 28px; text-align: left; border-bottom: 2px solid var(--line); line-height: 1.35; vertical-align: middle; }
+  table.cmp tr:last-child td { border-bottom: 0; }
+  table.cmp thead th { background: var(--ink); color: var(--cream); font-size: 30px; font-weight: 850; }
+  table.cmp thead th.us { background: var(--red); }
+  table.cmp td:first-child { font-weight: 850; width: 22%; }
+  table.cmp td:nth-child(2) { color: var(--dim); width: 36%; }
+  table.cmp td.us { font-weight: 700; background: rgba(229,56,59,.06); }
+  /* 폴더·경로 */
+  .path { display: inline-block; font-family: Consolas, "D2Coding", monospace; font-size: 25px; white-space: nowrap; background: var(--ink); color: var(--cream); padding: 10px 20px; border-radius: 12px; letter-spacing: 0; word-break: break-all; }
+  .tree { font-family: Consolas, "D2Coding", monospace; font-size: 40px; line-height: 1.7; background: var(--ink); color: var(--cream); border-radius: 22px; padding: 32px 40px; letter-spacing: 0; white-space: pre; }
+  .tree b { color: var(--amber); }
+  .tree i { font-style: normal; color: rgba(244,239,230,.55); }
+  /* 아래 표시 */
+  #hud { position: fixed; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255,255,255,.08); z-index: 5; }
+  #bar { height: 100%; width: 0; background: var(--red); transition: width .25s; }
+  #num { position: fixed; right: 18px; bottom: 14px; font: 600 14px "Pretendard Variable", sans-serif; color: rgba(255,255,255,.45); z-index: 5; }
+  #notes { position: fixed; left: 20px; right: 20px; bottom: 22px; max-height: 40vh; overflow: auto; background: rgba(15,17,21,.94); color: #f4efe6; font: 500 20px/1.6 "Pretendard Variable", sans-serif; padding: 18px 24px; border-radius: 14px; z-index: 6; display: none; border: 1px solid rgba(255,255,255,.15); }
+  #notes.on { display: block; }
+  #notes b { color: var(--amber); }
+  #help { position: fixed; top: 16px; right: 18px; font: 500 14px "Pretendard Variable", sans-serif; color: rgba(255,255,255,.55); z-index: 5; transition: opacity 1s; }
+  #black { position: fixed; inset: 0; background: #000; z-index: 9; display: none; }
+  aside.notes { display: none; }
+  .qr { width: 300px; height: 300px; background: #fff; padding: 16px; border-radius: 20px; }
+  .qr svg, .qr img { width: 100%; height: 100%; display: block; }
+  video { width: 100%; display: block; border-radius: 22px; background: #000; }
+  .pill { display: inline-block; font-size: 30px; font-weight: 800; padding: 10px 24px; border-radius: 99px; background: var(--ink); color: var(--cream); }
+  .key { display: inline-block; min-width: 1.6em; text-align: center; font-size: .82em; font-weight: 800; padding: 2px 12px; border-radius: 10px; background: #fff; border: 2px solid var(--ink); border-bottom-width: 5px; margin: 0 2px; }
+  .new911 .card { min-height: 380px; } .new911 .card h3 { font-size: 40px; } .new911 .card p { font-size: 29px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ============ 표지 ============ -->
+<section class="slide" data-title="표지">
+  <div style="position:absolute;left:130px;top:120px;display:flex;align-items:center;gap:18px;font-size:36px;font-weight:900;letter-spacing:-.03em"><span class="dot" style="width:22px;height:22px;margin:0"></span>쉬운방송</div>
+  <div style="position:absolute;left:130px;top:300px">
+    <p class="kicker">목회ai연구소 세미나</p>
+    <h1><span class="dot"></span>예배 방송을,<br>누구나.</h1>
+    <p class="lead" style="margin-top:40px">핸드폰과 PC 한 대로 하는 유튜브 예배 방송</p>
+  </div>
+  <div style="position:absolute;right:110px;top:250px;width:760px" class="shot"><img src="img/pgm_camsub.jpg" alt="쉬운방송으로 내보낸 예배 방송 화면"></div>
+  <p class="dim" style="position:absolute;left:130px;bottom:90px;font-size:30px;margin:0">목회ai연구소 · 무료 프로그램</p>
+  <aside class="notes">인사. 오늘은 장비 없이, 어려운 설정 없이 예배 방송을 하는 방법을 나눕니다. 마지막에는 직접 설치하고 연습 녹화까지 해 봅니다. 노트북과 핸드폰, 충전기를 꺼내 두시라고 안내합니다.</aside>
+</section>
+
+<!-- ============ 차례 ============ -->
+<section class="slide" data-title="오늘 나눌 이야기">
+  <p class="kicker">오늘 나눌 이야기</p>
+  <h2>듣고, 설치하고, 직접 해 봅니다</h2>
+  <div class="cards four tight" style="margin-top:46px">
+    <div class="card"><div class="n">1</div><h3>왜 쉬운방송인가</h3><p>장점 · 쓰는 곳 · 누구를 위한</p></div>
+    <div class="card"><div class="n">2</div><h3>OBS와 다른 점</h3><p>무엇이 다르고, 언제 무엇을</p></div>
+    <div class="card hot"><div class="n" style="background:var(--red)">3</div><h3>새로 들어온 기능</h3><p>끊기지 않는 방송</p></div>
+    <div class="card"><div class="n">4</div><h3>설치하기</h3><p>윈도우 · 맥(애플 칩) · 맥(인텔)</p></div>
+    <div class="card"><div class="n">5</div><h3>유튜브 연결</h3><p>처음 한 번, 스트림 키</p></div>
+    <div class="card"><div class="n">6</div><h3>기본 조작</h3><p>화면 · 장면 · 자막 · 찬양과 말씀</p></div>
+    <div class="card hot"><div class="n" style="background:var(--red)">7</div><h3>실습</h3><p>카메라 연결부터 연습 녹화까지</p></div>
+    <div class="card"><div class="n">8</div><h3>왜 무료인가</h3><p>미자립 교회를 위한 프로그램</p></div>
+  </div>
+  <aside class="notes">순서를 짚습니다. 3번 새 기능과 7번 실습이 오늘의 중심입니다.</aside>
+</section>
+
+<!-- ============ 1. 왜 쉬운방송인가 ============ -->
+<section class="slide darkbg" data-title="1 · 왜 쉬운방송인가">
+  <div style="position:absolute;left:130px;top:300px">
+    <p class="kicker">1 · 왜 쉬운방송인가</p>
+    <h1 style="font-size:124px">방송이 어려워서<br>멈춘 교회를 위해</h1>
+  </div>
+  <div class="secnum">1</div>
+  <aside class="notes">왜 이 프로그램을 만들었는지부터 이야기합니다.</aside>
+</section>
+
+<section class="slide" data-title="작은 교회 방송의 현실">
+  <p class="kicker">작은 교회 방송의 현실</p>
+  <h2>무엇이 어려운가요?</h2>
+  <div class="cards four" style="margin-top:50px">
+    <div class="card"><h3>장비</h3><p>캡처보드·카메라·스위처, 수백만 원</p></div>
+    <div class="card"><h3>어려운 프로그램</h3><p>OBS는 설정할 것이 너무 많습니다</p></div>
+    <div class="card"><h3>사람</h3><p>담당자가 바뀌면 처음부터 다시</p></div>
+    <div class="card"><h3>주일 아침</h3><p>시작 5분 전 "소리가 안 나와요"</p></div>
+  </div>
+  <p class="lead" style="margin-top:70px">그래서 — <b class="r">버튼 하나로</b>, 처음 하는 분도 할 수 있게.</p>
+  <aside class="notes">참석자에게 질문: "지금 방송하시는 분? 무엇이 제일 어려우세요?" 몇 분 이야기를 듣고 넘어갑니다.</aside>
+</section>
+
+<section class="slide" data-title="쉬운방송이란">
+  <div class="split r">
+    <div class="shot"><img src="img/studio.png" alt="쉬운방송 스튜디오 화면"></div>
+    <div>
+      <p class="kicker">쉬운방송이란</p>
+      <h2 style="font-size:74px">PC 한 대와<br>핸드폰이면<br>충분합니다</h2>
+      <ul class="big">
+        <li>핸드폰이 <b>카메라</b>가 됩니다<small>앱 설치 없이 QR 한 번</small></li>
+        <li><b>무료</b>, 윈도우·맥<small>맥은 아직 시험판</small></li>
+        <li>장면·자막·음악·녹화까지<small>한 화면에서, 쉬운 우리말로</small></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">스튜디오 화면 전체 모습. 왼쪽은 장면, 가운데는 방송 화면, 오른쪽은 설정 탭입니다. 자세한 조작은 6번에서 봅니다.</aside>
+</section>
+
+<section class="slide darkbg" data-title="1분 소개 영상">
+  <p class="kicker">1분으로 보기</p>
+  <div style="width:1480px;margin:10px auto 0"><video id="promo" src="../media/easylive-promo.mp4" poster="img/pgm_camsub.jpg" controls preload="metadata" playsinline></video></div>
+  <aside class="notes">영상의 재생 단추를 눌러 트세요(스페이스는 다음 장으로 넘깁니다). 소리가 나는지 미리 확인.</aside>
+</section>
+
+<!-- ============ 2. OBS와 다른 점 ============ -->
+<section class="slide" data-title="OBS와 무엇이 다른가">
+  <p class="kicker">2 · OBS와 무엇이 다른가</p>
+  <h2 style="font-size:66px;margin-bottom:26px">OBS는 만능 도구, 쉬운방송은 <b class="r">예배 전용</b></h2>
+  <table class="cmp">
+    <thead><tr><th></th><th>OBS</th><th class="us">쉬운방송</th></tr></thead>
+    <tbody>
+      <tr><td>핸드폰 카메라</td><td>따로 앱을 깔고 연결 설정</td><td class="us">QR 한 번. 앱 설치 없음</td></tr>
+      <tr><td>처음 설정</td><td>해상도·비트레이트·압축 방식을 직접</td><td class="us">PC와 인터넷을 재서 저절로</td></tr>
+      <tr><td>찬송가·성경 자막</td><td>직접 만들어 넣기</td><td class="us">장 번호·구절로 찾아 한 장씩</td></tr>
+      <tr><td>PPT</td><td>화면을 잡아 오기만</td><td class="us">PPT 글자를 자막으로, 핸드폰으로 넘기기</td></tr>
+      <tr><td>방송 전 점검</td><td>없음</td><td class="us">15초 만에 신호등으로</td></tr>
+      <tr><td>리모컨</td><td>따로 앱을 찾아 연결</td><td class="us">핸드폰 리모컨이 기본</td></tr>
+      <tr><td>화면의 말</td><td>소스·씬·비트레이트·인코더</td><td class="us">장면·자막·화질·녹화</td></tr>
+    </tbody>
+  </table>
+  <p class="dim" style="font-size:28px;margin:22px 0 0">여러 플랫폼 동시 송출, 복잡한 연출, 전문 장비가 있다면 OBS가 더 자유롭습니다. 쉬운방송은 <b>"매주 예배를 혼자서도 안정적으로"</b>에 맞췄습니다.</p>
+  <aside class="notes">OBS를 깎아내리지 않습니다. OBS는 훌륭한 무료 도구이지만 방송을 잘 아는 사람을 위한 것입니다. 쉬운방송은 예배에 꼭 필요한 것만 남기고, 나머지는 프로그램이 알아서 하게 했습니다. 질문: "OBS 써 보신 분?" OBS를 잘 쓰고 계신 교회는 그대로 쓰셔도 됩니다.</aside>
+</section>
+
+<section class="slide" data-title="쉬운방송의 장점">
+  <p class="kicker">쉬운방송의 장점</p>
+  <h2>한마디로 — 쉽고, 싸고, 안 끊깁니다</h2>
+  <div class="cards tight" style="margin-top:40px">
+    <div class="card"><span class="ico">₩0</span><h3>무료</h3><p>값도, 광고도, 회원 가입도 없습니다</p></div>
+    <div class="card"><span class="ico">📱</span><h3>장비 최소</h3><p>가진 핸드폰이 카메라. 캡처보드가 필요 없습니다</p></div>
+    <div class="card"><span class="ico">①</span><h3>노란 번호만 따라</h3><p>처음 하는 분도 순서대로 누르면 끝</p></div>
+    <div class="card hot"><span class="ico">🛡</span><h3>끊기지 않게</h3><p>PC 자동 맞춤 · 방송 전 점검 · PC 동시 녹화</p></div>
+    <div class="card"><span class="ico">✝</span><h3>예배에 맞춤</h3><p>찬송가·성경 자막, 설교자 화면, 예배 전 찬양</p></div>
+    <div class="card"><span class="ico">🙋</span><h3>혼자서도</h3><p>핸드폰 리모컨으로 회중석에 앉아서 진행</p></div>
+  </div>
+  <aside class="notes">작은 교회는 방송 담당이 따로 없는 경우가 많습니다. 혼자서도 할 수 있게 만드는 것이 가장 큰 목표였습니다.</aside>
+</section>
+
+<section class="slide" data-title="이런 곳에 쓰세요">
+  <p class="kicker">이런 곳에 쓰세요</p>
+  <h2>예배만이 아닙니다</h2>
+  <div class="cards four tight" style="margin-top:40px">
+    <div class="card"><span class="ico">⛪</span><h3>주일 예배</h3><p>카메라 + 찬송·말씀 자막</p></div>
+    <div class="card"><span class="ico">🌅</span><h3>새벽·수요·금요</h3><p>핸드폰 한 대로 간단히</p></div>
+    <div class="card"><span class="ico">🎤</span><h3>강연·세미나</h3><p>PPT + 작은 카메라 장면</p></div>
+    <div class="card"><span class="ico">📖</span><h3>성경공부·제자훈련</h3><p>"온라인 강의" 장면: PPT 위에 강사</p></div>
+    <div class="card"><span class="ico">🔥</span><h3>수련회·집회</h3><p>현장에 못 온 성도와 함께</p></div>
+    <div class="card"><span class="ico">💐</span><h3>결혼·장례 예식</h3><p>멀리 있는 가족에게 중계</p></div>
+    <div class="card"><span class="ico">🏠</span><h3>심방이 어려운 성도</h3><p>병상·요양원에 예배를 보내기</p></div>
+    <div class="card"><span class="ico">🎬</span><h3>녹화만</h3><p>유튜브 없이 영상으로 남기기</p></div>
+  </div>
+  <aside class="notes">"테스트 녹화"는 유튜브로 내보내지 않고 PC에만 영상을 남깁니다. 교회 행사 기록, 설교 영상 만들기에도 씁니다.</aside>
+</section>
+
+<section class="slide" data-title="꼭 이런 분들이 쓰세요">
+  <div class="split" style="grid-template-columns:.8fr 1.2fr">
+    <div>
+      <p class="kicker">누구를 위한 프로그램인가</p>
+      <h2 style="font-size:84px">꼭 이런 분들이<br>쓰셨으면 합니다</h2>
+    </div>
+    <ul class="big">
+      <li>방송 담당자 없이 <b>목사님 혼자</b> 하시는 교회<small>설교하면서 핸드폰 리모컨으로</small></li>
+      <li>장비 예산이 없는 <b>미자립·개척 교회</b><small>있는 PC와 핸드폰으로 시작</small></li>
+      <li><b>OBS를 켜 봤다가</b> 포기하신 분<small>설정할 것이 없습니다</small></li>
+      <li>봉사자가 <b>자주 바뀌는</b> 교회<small>노란 번호만 알려 주면 됩니다</small></li>
+      <li>예배에 못 오시는 <b>어르신 성도</b>를 돌보고 싶은 교회</li>
+      <li>강의·세미나를 <b>녹화·중계</b>해야 하는 목회자·강사</li>
+    </ul>
+  </div>
+  <aside class="notes">주변에 이런 교회가 있다면 오늘 자료와 홈페이지를 꼭 전해 주세요.</aside>
+</section>
+
+<!-- ============ 3. 새로 들어온 기능 ============ -->
+<section class="slide darkbg" data-title="3 · 새로 들어온 기능">
+  <div style="position:absolute;left:130px;top:260px">
+    <p class="kicker">3 · 주요 업그레이드</p>
+    <h1 style="font-size:130px">방송이<br>끊기지 않게</h1>
+    <p class="lead" style="margin-top:40px">어느 교회 PC에서든, 인터넷이 흔들려도.</p>
+  </div>
+  <div class="secnum">3</div>
+  <aside class="notes">최근 몇 주 동안 실제 주일 방송에서 겪은 일을 바탕으로 만든 기능들입니다.</aside>
+</section>
+
+<section class="slide" data-title="0.9.11 새 기능">
+  <p class="kicker">가장 최근 · 지금 버전 0.9.11 (12월 5일)</p>
+  <h2>예배 중에는 누를 것만, 카메라는 여러 대로</h2>
+  <div class="cards four new911" style="margin-top:44px">
+    <div class="card hot"><span class="tag red">새로</span><h3>준비 · 방송 모드</h3><p>위쪽 [준비 | 방송]. 방송을 시작하면 장면·카메라·자막·이름 자막만 크게 남습니다.</p></div>
+    <div class="card hot"><span class="tag red">새로</span><h3>카메라 바꾸기</h3><p>카메라가 2대 이상이면 왼쪽 카메라를 누르거나 Shift+숫자, 핸드폰 리모컨으로 바로 바꿉니다.</p></div>
+    <div class="card hot"><span class="tag red">새로</span><h3>와이파이 보호</h3><p>핸드폰은 필요한 만큼만 보내고, 느려지면 화질을 한 칸씩 부드럽게 낮춥니다.</p></div>
+    <div class="card hot"><span class="tag red">새로</span><h3>동그라미 카메라</h3><p>작은 카메라를 네모·동그라미·알약 모양으로, 테두리 색도 고릅니다.</p></div>
+  </div>
+  <p class="lead" style="margin-top:44px;font-size:34px">예배 전에는 <b>[준비]</b>에서 꾸미고 연결하고, <b>[유튜브 방송 시작]</b>을 누르면 저절로 <b>[방송]</b> 화면이 됩니다.</p>
+  <aside class="notes">예배 중에는 꾸미기 버튼이 필요 없습니다. 방송을 시작하면 저절로 방송 모드가 되어 누를 것만 남고, 끝나면 준비 모드로 돌아옵니다. 방송에 나가는 카메라와 그 핸드폰 화면에는 빨간 테두리가 뜹니다. 동그라미 모양은 [준비] → 구성에서 카메라를 누르고 "모양"에서 고릅니다.</aside>
+</section>
+
+<section class="slide" data-title="업그레이드 한눈에">
+  <p class="kicker">그전에 들어온 것 · 0.9.7 ~ 0.9.10</p>
+  <h2>한눈에 보기</h2>
+  <div class="cards four tight" style="margin-top:36px">
+    <div class="card hot"><span class="tag red">안정</span><h3>방송 전 점검</h3><p>15초 만에 신호등으로</p></div>
+    <div class="card hot"><span class="tag red">안정</span><h3>PC 동시 녹화</h3><p>인터넷이 끊겨도 영상은 남음</p></div>
+    <div class="card hot"><span class="tag red">안정</span><h3>어느 PC든 맞춤</h3><p>PC·인터넷에 맞는 화질로 시작</p></div>
+    <div class="card hot"><span class="tag red">안정</span><h3>"뚝뚝" 소리 없앰</h3><p>소리를 PC 시계에 맞춤</p></div>
+    <div class="card"><span class="tag amber">음악</span><h3>PC 음악</h3><p>예배 전 찬양을 차례대로</p></div>
+    <div class="card"><span class="tag amber">음악</span><h3>유튜브 음악</h3><p>유튜브 창 소리만 방송에</p></div>
+    <div class="card"><span class="tag">예배</span><h3>찬송가·성경 자막</h3><p>장 번호·구절로 찾아 띄우기</p></div>
+    <div class="card"><span class="tag">예배</span><h3>PPT 넘기기</h3><p>PC·핸드폰·키보드로</p></div>
+  </div>
+  <aside class="notes">빨간 테두리 네 가지가 "끊기지 않는 방송"을 위한 것입니다. 이어서 하나씩 봅니다. 음악을 틀면 핸드폰 마이크를 잠시 꺼서 스피커 소리가 다시 들어가 생기던 잡음도 막았습니다.</aside>
+</section>
+
+<section class="slide" data-title="지난 주일에 있었던 일">
+  <p class="kicker">지난 주일에 있었던 일</p>
+  <h2>문제가 생기면, 기록으로 찾고 고칩니다</h2>
+  <div class="story" style="margin-top:40px">
+    <div class="card"><span class="tag red">문제</span><h3>설교 중 "뚝뚝" 소리</h3><p>방송 영상을 분석해 보니 0.1초마다 소리가 아주 짧게 비었습니다. 모니터 스피커의 시계와 PC 시계가 어긋난 탓이었습니다.</p></div>
+    <div class="card"><span class="tag green">고침</span><h3>소리를 PC 시계에 맞춤</h3><p>스피커 장치와 상관없이 소리를 만들어 끊김이 사라졌습니다. 방송 기록에 "소리 시계 100.00%"가 남습니다.</p></div>
+    <div class="card"><span class="tag red">문제</span><h3>시작하자마자 끊김</h3><p>순간 속도만 보고 높은 화질로 시작했는데, 와이파이가 따라가지 못했습니다.</p></div>
+    <div class="card"><span class="tag green">고침</span><h3>처음부터 맞는 화질로</h3><p>꾸준한 속도·PC 성능·와이파이를 보고 끊기지 않을 화질로 시작합니다.</p></div>
+  </div>
+  <aside class="notes">작은 교회 현장에서 실제로 생기는 문제들입니다. 쉬운방송은 송출 기록을 남겨서 원인을 찾을 수 있게 했습니다([방송] 탭 → 송출 기록 보기).</aside>
+</section>
+
+<section class="slide" data-title="어느 PC든 저절로 맞춤">
+  <div class="split">
+    <div>
+      <p class="kicker">어느 PC든 저절로 맞춤</p>
+      <h2 style="font-size:74px">PC를 재서<br>가장 맞는 방식으로</h2>
+      <ul class="big">
+        <li>그래픽카드·내장 그래픽으로 영상을 만들어<small>NVIDIA · 인텔 · AMD를 시험해서 되는 것을. PC가 덜 바쁩니다</small></li>
+        <li>오래된 PC는 <b>720p</b>로<small>버거운 화질로 멈추는 것보다 낫습니다</small></li>
+        <li>와이파이면 화질을 <b>한 단계 낮게</b> 시작<small>그래픽 압축이 멈추면 CPU로 바꿔 저절로 다시</small></li>
+      </ul>
+    </div>
+    <div class="shot"><img src="img/tab_cast.png" alt="방송 탭의 이 PC 설정"></div>
+  </div>
+  <aside class="notes">설정할 것이 없습니다. 처음 켤 때 20초쯤 지나 저절로 잽니다. [방송] 탭에서 결과를 볼 수 있습니다.</aside>
+</section>
+
+<section class="slide" data-title="방송 전 점검">
+  <div class="split r" style="grid-template-columns:1.35fr 1fr">
+    <div class="shot"><img src="img/preflight.png" alt="방송 전 점검 결과 화면"></div>
+    <div>
+      <p class="kicker">방송 전 점검</p>
+      <h2 style="font-size:74px">15초 만에<br>신호등으로</h2>
+      <ul class="big">
+        <li><b>꾸준한</b> 인터넷 속도<small>순간 속도가 아니라 15초 동안, 가장 느릴 때까지</small></li>
+        <li>카메라 · 소리 · 유튜브 서버 · 스트림 키</li>
+        <li>녹화 공간 · 이 PC 설정</li>
+      </ul>
+      <p style="font-size:34px;font-weight:700"><span style="color:var(--green)">●</span> 좋음 <span style="color:#f59e0b;margin-left:18px">●</span> 살펴볼 것 <span style="color:var(--red);margin-left:18px">●</span> 고칠 것</p>
+    </div>
+  </div>
+  <aside class="notes">위쪽 준비 표시줄 끝의 노란 [방송 전 점검] 단추. 빨간 항목이 있으면 옆의 단추를 눌러 고치는 곳으로 바로 갑니다. 주일 아침 방송 20분 전에 누르는 습관을 권합니다.</aside>
+</section>
+
+<section class="slide" data-title="PC에도 함께 녹화">
+  <p class="kicker">방송하면서 PC에도 녹화</p>
+  <h2>인터넷이 끊겨도,<br>예배 영상은 남습니다</h2>
+  <div class="callwrap" style="margin-top:20px"><div class="shot"><img src="img/live_top.png" alt="방송 중과 PC 녹화 표시"></div>
+    <div class="call up" style="left:12%;top:120%">방송 중</div>
+    <div class="call up amber" style="left:19%;top:120%">PC 녹화 — 따로 계속</div>
+  </div>
+  <div class="cards" style="margin-top:110px">
+    <div class="card"><h3>한 파일로 끝까지</h3><p>방송이 끊겨 다시 이어져도 녹화는 멈추지 않습니다</p></div>
+    <div class="card"><h3>PC 부담 거의 없음</h3><p>받은 영상을 그대로 담습니다. 1시간 약 3.6GB</p></div>
+    <div class="card"><h3>나중에 올리기</h3><p>방송이 망가진 날엔 이 파일을 유튜브에 올리면 됩니다</p></div>
+  </div>
+  <aside class="notes">[방송 종료]를 누르면 녹화도 함께 끝나고 저장 위치를 알려 줍니다. 녹화 폴더에 "예배녹화_날짜_시각.mp4".</aside>
+</section>
+
+<section class="slide" data-title="예배 전 음악">
+  <div class="split r" style="grid-template-columns:1.25fr 1fr">
+    <div class="callwrap"><div class="shot"><img src="img/tab_music.png" alt="PC 음악과 유튜브 음악 넣기 화면"></div>
+      <div class="call left" style="left:84%;top:52%">PC 음악</div>
+      <div class="call left amber" style="left:84%;top:72%">유튜브 음악</div>
+    </div>
+    <div>
+      <p class="kicker">예배 전 음악</p>
+      <h2 style="font-size:70px">기다리는 시간에<br>찬양을 틀어 두세요</h2>
+      <ul class="big">
+        <li><b>PC 음악</b><small>찬양 파일을 넣어 두고 차례대로. 예배 장면으로 넘어가면 3초 동안 줄이며 멈춤</small></li>
+        <li><b>유튜브 음악</b><small>유튜브 창의 소리만 방송에. 고를 때 <b class="r">"창"이 아니라 "탭"</b></small></li>
+        <li>유튜브는 <b>144p</b>로<small>소리는 그대로, 인터넷은 덜 씁니다</small></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">음악이 나가는 동안 핸드폰 마이크는 저절로 잠시 꺼집니다(스피커 소리를 다시 받아 잡음이 되는 것을 막음). 음악이 멈추면 다시 켜집니다.</aside>
+</section>
+
+<!-- ============ 4. 설치하기 ============ -->
+<section class="slide darkbg" data-title="4 · 설치하기">
+  <div style="display:grid;grid-template-columns:1fr auto;gap:80px;align-items:center;height:100%">
+    <div>
+      <p class="kicker">4 · 설치하기</p>
+      <h1 style="font-size:116px">홈페이지에서<br>내려받습니다</h1>
+      <p style="font-size:52px;font-weight:850;margin:44px 0 0;letter-spacing:-.02em">backhung65-cpu.github.io/easy-live</p>
+      <p class="lead" style="margin-top:14px;font-size:36px">인터넷 창 주소칸에 그대로 치거나, 오른쪽 QR을 찍으세요.</p>
+    </div>
+    <div style="text-align:center">
+      <div class="qr" style="width:360px;height:360px"><img src="img/qr_home.svg" alt="쉬운방송 홈페이지 QR"></div>
+      <p style="font-size:30px;font-weight:800;margin:24px 0 0">쉬운방송 홈페이지</p>
+    </div>
+  </div>
+  <aside class="notes">핸드폰으로 QR을 찍어 홈페이지를 열어 보시고, PC에서는 주소를 직접 쳐서 들어갑니다. 지금 버전은 0.9.11입니다.</aside>
+</section>
+
+<section class="slide" data-title="내 컴퓨터에 맞는 파일 받기">
+  <p class="kicker">홈페이지 → 내려받기</p>
+  <h2>내 컴퓨터에 맞는 것 하나만</h2>
+  <div class="cards" style="margin-top:40px">
+    <div class="card hot"><span class="ico">🪟</span><h3>윈도우</h3><p>윈도우 10 · 11<br>Edge 브라우저만 있으면 됩니다</p><p style="margin-top:20px;color:var(--ink);font-weight:800">EasyLive-Windows.zip · 134MB</p></div>
+    <div class="card"><span class="ico">💻</span><h3>맥 · 애플 칩 <span class="tag" style="font-size:20px;vertical-align:middle">시험판</span></h3><p>M1 · M2 · M3 · M4 …<br>크롬이 필요합니다</p><p style="margin-top:20px;color:var(--ink);font-weight:800">EasyLive-Mac-AppleSilicon · 75MB</p></div>
+    <div class="card"><span class="ico">💻</span><h3>맥 · 인텔 <span class="tag" style="font-size:20px;vertical-align:middle">시험판</span></h3><p>인텔 칩이 들어간 예전 맥<br>크롬이 필요합니다</p><p style="margin-top:20px;color:var(--ink);font-weight:800">EasyLive-Mac-Intel · 81MB</p></div>
+  </div>
+  <div class="card" style="margin-top:30px;padding:28px 38px;display:flex;gap:30px;align-items:center">
+    <span class="pill" style="flex:none">내 맥은 어느 쪽?</span>
+    <p style="margin:0;font-size:31px">화면 왼쪽 위 <b>사과 메뉴 → "이 Mac에 관하여"</b>. "칩: Apple M…"이면 애플 칩, "프로세서: Intel…"이면 인텔.</p>
+  </div>
+  <aside class="notes">홈페이지 맨 위 단추는 윈도우 PC에서 열면 윈도우용을 바로 받습니다. 맥은 "내려받기" 칸에서 둘 중 하나를 고릅니다. 맥용은 아직 시험판이라 안 되는 점이 있으면 카톡방에 알려 달라고 부탁합니다.</aside>
+</section>
+
+<section class="slide" data-title="윈도우 설치">
+  <p class="kicker">윈도우 설치 · 3분</p>
+  <h2>풀고, 설치 누르고, 바탕화면에서 시작</h2>
+  <div class="cards four" style="margin-top:46px">
+    <div class="card"><div class="n">1</div><h3>모두 풀기</h3><p>받은 zip 파일을 <b>오른쪽 단추 → "모두 풀기"</b></p></div>
+    <div class="card"><div class="n">2</div><h3>설치</h3><p>풀린 폴더의 <b>"설치"</b>를 두 번 누르기</p></div>
+    <div class="card hot"><div class="n" style="background:var(--red)">3</div><h3>파란 경고 창</h3><p>"Windows의 PC 보호"가 나오면 <b>추가 정보 → 실행</b></p></div>
+    <div class="card"><div class="n">4</div><h3>시작</h3><p>바탕화면 <b>[쉬운방송]</b> 아이콘<br>방화벽 창은 <b>허용</b></p></div>
+  </div>
+  <p class="lead" style="margin-top:50px;font-size:36px">설치가 끝나면 압축 푼 폴더는 지워도 됩니다. 새 버전도 <b class="r">같은 방법으로 덮어 설치</b> — 장면과 설정은 그대로 남습니다.</p>
+  <aside class="notes">압축을 풀지 않고 zip 안에서 바로 "설치"를 누르면 안 됩니다. 꼭 "모두 풀기" 먼저. 파란 경고 창은 이름 있는 회사의 서명이 없어서 나오는 안내입니다. 프로그램은 C:\Users\(내 이름)\AppData\Local\EasyLive 에 설치됩니다.</aside>
+</section>
+
+<section class="slide" data-title="맥 설치">
+  <p class="kicker">맥 설치 · 애플 칩과 인텔 모두 같은 방법</p>
+  <h2>오른쪽 단추로 "열기"가 열쇠입니다</h2>
+  <div class="cards four" style="margin-top:40px">
+    <div class="card"><div class="n">1</div><h3>풀기</h3><p>받은 파일을 <b>두 번 눌러</b> 풀기</p></div>
+    <div class="card hot"><div class="n" style="background:var(--red)">2</div><h3>install.command</h3><p><b>오른쪽 단추(control+클릭) → "열기"</b><br>경고가 나오면 한 번 더 "열기"</p></div>
+    <div class="card"><div class="n">3</div><h3>시작</h3><p>바탕화면 <b>[쉬운방송]</b> 두 번 누르기</p></div>
+    <div class="card"><div class="n">4</div><h3>허용</h3><p>"들어오는 네트워크 연결" → <b>허용</b></p></div>
+  </div>
+  <div class="cards two" style="margin-top:28px">
+    <div class="card" style="padding:28px 34px"><h3 style="font-size:34px">그래도 막히면</h3><p>시스템 설정 → 개인정보 보호 및 보안 → 맨 아래 <b>"그래도 열기"</b></p></div>
+    <div class="card" style="padding:28px 34px"><h3 style="font-size:34px">PPT 화면을 넣으려면</h3><p>개인정보 보호 및 보안 → 화면 기록 → <b>크롬 허용</b>. (PPT 글자 자동 자막은 아직 윈도우만)</p></div>
+  </div>
+  <aside class="notes">그냥 두 번 누르면 "확인되지 않은 개발자"라며 열리지 않습니다. 처음 한 번만 오른쪽 단추 → 열기. 사파리에서는 방송이 되지 않으니 크롬을 깔아 두세요. 맥에서는 ~/Library/Application Support/EasyLive 에 설치됩니다.</aside>
+</section>
+
+<section class="slide" data-title="처음 켰을 때">
+  <div class="split phoneR" style="grid-template-columns:1.45fr .55fr">
+    <div>
+      <p class="kicker">처음 켰을 때</p>
+      <h2 style="font-size:72px">두 가지만 "허용"하면<br>준비 끝</h2>
+      <ul class="big">
+        <li>PC의 <b>방화벽 창 → 허용</b><small>핸드폰이 PC로 들어오는 길을 엽니다. 놓쳤다면 [연결] 탭 맨 위 [방화벽 열기]</small></li>
+        <li>핸드폰의 <b>경고 화면 → 고급 → 이동</b><small>내 PC로 바로 들어가는 연결이라 나오는 안내. 처음 한 번만</small></li>
+        <li>PC와 핸드폰은 <b>같은 공유기</b>에<small>PC는 랜선, 핸드폰은 와이파이여도 같은 공유기면 됩니다</small></li>
+      </ul>
+    </div>
+    <div class="phone" style="width:320px;justify-self:center"><img src="img/guide_android.png" alt="핸드폰 경고 화면에서 누를 곳"></div>
+  </div>
+  <aside class="notes">손님용 와이파이는 기기끼리 통신을 막아 둔 경우가 많아 안 될 수 있습니다. 핸드폰이 데이터(LTE·5G)로 되어 있어도 안 됩니다. 프로그램 위쪽 [사용법] 단추를 누르면 그림 설명서가 열립니다.</aside>
+</section>
+
+<!-- ============ 5. 유튜브 연결 ============ -->
+<section class="slide darkbg" data-title="5 · 유튜브 연결">
+  <div style="position:absolute;left:130px;top:300px">
+    <p class="kicker">5 · 유튜브 연결</p>
+    <h1 style="font-size:124px">처음 한 번만<br>하면 됩니다</h1>
+  </div>
+  <div class="secnum">5</div>
+  <aside class="notes">교회 유튜브 채널마다 한 번 합니다. 그다음부터는 [유튜브 방송 시작]만 누르면 됩니다.</aside>
+</section>
+
+<section class="slide" data-title="유튜브 실시간 스트리밍 켜기">
+  <p class="kicker">먼저 유튜브에서 · 하루 전에</p>
+  <h2>"실시간 스트리밍"을 켜 둡니다</h2>
+  <div class="cards four" style="margin-top:40px">
+    <div class="card"><div class="n">1</div><h3>로그인</h3><p>PC에서 youtube.com, 교회 채널 계정으로</p></div>
+    <div class="card"><div class="n">2</div><h3>만들기</h3><p>오른쪽 위 <b>[+ 만들기]</b> → <b>"라이브 스트리밍 시작"</b></p></div>
+    <div class="card"><div class="n">3</div><h3>휴대전화 인증</h3><p>처음이면 전화번호로 인증 번호 받기</p></div>
+    <div class="card hot"><div class="n" style="background:var(--red)">4</div><h3>기다리기</h3><p>처음에는 <b>최대 24시간</b> 걸립니다</p></div>
+  </div>
+  <p class="lead" style="margin-top:56px;font-size:38px">그래서 <b class="r">오늘 집에 가시면 바로</b> 켜 두세요. 다음 주일에 방송할 수 있습니다.</p>
+  <aside class="notes">채널이 없으면 먼저 채널을 만듭니다. 한 번 켜 두면 다시 할 필요가 없습니다. 오늘 실습은 유튜브 없이 "테스트 녹화"로 하므로 이것이 안 되어 있어도 괜찮습니다.</aside>
+</section>
+
+<section class="slide" data-title="스트림 키 넣기">
+  <div class="split" style="grid-template-columns:1.25fr .75fr">
+    <div>
+      <p class="kicker">쉬운방송에서 · [방송] 탭</p>
+      <h2 style="font-size:72px">①②③을 차례로<br>누르면 끝</h2>
+      <div class="cards" style="grid-template-columns:1fr;gap:18px">
+        <div class="card" style="padding:26px 34px"><h3 style="font-size:36px">① 유튜브 방송 화면 열기</h3><p>유튜브 스튜디오의 라이브 화면이 열립니다</p></div>
+        <div class="card hot" style="padding:26px 34px"><h3 style="font-size:36px">② "스트림 키" 옆 [복사]</h3><p>점으로 가려진 <b>스트림 키</b>. 그 아래 "스트림 URL"이 아닙니다</p></div>
+        <div class="card" style="padding:26px 34px"><h3 style="font-size:36px">③ 복사한 키 붙여넣기</h3><p>초록색 "유튜브와 연결되어 있습니다"가 나오면 완료</p></div>
+      </div>
+    </div>
+    <div class="shot" style="max-width:420px;justify-self:center"><img src="img/tab_yt.png" alt="방송 탭의 유튜브와 연결하기 ①②③"></div>
+  </div>
+  <aside class="notes">스트림 키는 비밀번호와 같습니다. 다른 사람에게 보내거나 화면에 띄우지 마세요. 키가 바뀌지 않는 한 다시 넣을 필요가 없습니다.</aside>
+</section>
+
+<section class="slide" data-title="방송 예약과 첫 방송">
+  <p class="kicker">예약과 첫 방송</p>
+  <h2>예약은 유튜브 스튜디오에서,<br>시작은 쉬운방송에서</h2>
+  <div class="story" style="margin-top:36px">
+    <div class="card"><span class="tag">예약 (선택)</span><h3>미리 제목·섬네일 정하기</h3><p>유튜브 스튜디오 → 만들기 → 라이브 스트리밍 시작 → <b>예약</b>. 스트림 키는 <b class="r">"기본 스트림 키" 그대로</b> 두세요.</p></div>
+    <div class="card"><span class="tag red">시작</span><h3>위쪽 [● 유튜브 방송 시작]</h3><p>예약이 없어도 됩니다. 누르면 몇 초 뒤 유튜브에 방송이 나갑니다. 끝날 때는 [방송 종료].</p></div>
+    <div class="card"><span class="tag amber">첫 방송 팁</span><h3>처음엔 "일부 공개"로</h3><p>링크를 아는 사람만 봅니다. 한두 번 시험한 뒤 공개로 바꾸세요.</p></div>
+    <div class="card"><span class="tag green">자동</span><h3>[준비] 탭: 매주 반복 예약</h3><p>구글 계정을 연결하면 예배 이름·시각으로 예약과 섬네일을 저절로 만듭니다.</p></div>
+  </div>
+  <aside class="notes">다른 스트림 키를 고르거나 같은 키에 예약이 여러 개 걸려 있으면 영상이 "곧 시작"에 머뭅니다. 예약은 한 번에 하나만, 기본 스트림 키로. 구글 계정 연결은 지금은 교회가 연결 파일을 따로 준비해야 해서, 처음에는 유튜브 스튜디오 예약을 권합니다.</aside>
+</section>
+
+<!-- ============ 6. 기본 조작 ============ -->
+<section class="slide darkbg" data-title="6 · 기본 조작">
+  <div style="position:absolute;left:130px;top:300px">
+    <p class="kicker">6 · 기본 조작</p>
+    <h1 style="font-size:124px">누르면 바뀌고,<br>넘기면 나옵니다</h1>
+  </div>
+  <div class="secnum">6</div>
+  <aside class="notes">화면 구성 → 카메라 → 장면·자막 → 리모컨 → 찬양·말씀 자막 순서로 봅니다.</aside>
+</section>
+
+<section class="slide" data-title="화면 둘러보기">
+  <p class="kicker">화면 둘러보기</p>
+  <div style="display:grid;grid-template-columns:1120px 1fr;gap:56px;align-items:start;margin-top:10px">
+    <div class="callwrap"><div class="shot"><img src="img/studio.png" alt="쉬운방송 스튜디오 화면"></div>
+      <div class="mk" style="left:6%;top:30%">1</div>
+      <div class="mk" style="left:52%;top:45%">2</div>
+      <div class="mk" style="left:13%;top:9.5%">3</div>
+      <div class="mk" style="left:86%;top:3%">4</div>
+      <div class="mk" style="left:84%;top:17%">5</div>
+      <div class="mk" style="left:21%;top:91%">6</div>
+    </div>
+    <ol class="legend">
+      <li>장면 목록<small>누르면 바로 바뀝니다. <span style="white-space:nowrap">키보드 <span class="key">1</span>~<span class="key">7</span></span></small></li>
+      <li>방송 화면<small>지금 유튜브로 나가는 모습 그대로</small></li>
+      <li>방송 준비 줄<small>노란 번호 차례로, 끝에 [방송 전 점검]</small></li>
+      <li>테스트 녹화 · 유튜브 방송 시작</li>
+      <li>오른쪽 탭<small>연결 · 방송 · 자막 등 설정</small></li>
+      <li>자막 칸<small>쓰고 [자막 바꾸기], 이름 자막, 음악</small></li>
+    </ol>
+  </div>
+  <p class="lead" style="margin-top:44px;font-size:36px">방송 중에는 이 창을 <b class="r">최소화하지 마세요</b>. 다른 창으로 가려지는 것은 괜찮습니다.</p>
+  <aside class="notes">이 화면 하나에서 모든 것을 합니다. 방송 중에는 이 창을 최소화하지 마세요(다른 창으로 가리는 것은 괜찮습니다).</aside>
+</section>
+
+<section class="slide" data-title="오른쪽 탭">
+  <p class="kicker">오른쪽 탭</p>
+  <h2>무엇이 어디에 있나요?</h2>
+  <div class="cards four tight" style="margin-top:36px">
+    <div class="card hot"><h3>연결</h3><p>핸드폰 카메라 QR, PPT 화면, 소리(믹서), 음악</p></div>
+    <div class="card hot"><h3>방송</h3><p>유튜브 스트림 키, 화질, 녹화 폴더, 송출 기록</p></div>
+    <div class="card hot"><h3>자막</h3><p>찬송가·성경 찾기, 오늘 예배 자막 순서</p></div>
+    <div class="card"><h3>준비</h3><p>오늘 예배 이름·시작 시각, 유튜브 예약</p></div>
+    <div class="card"><h3>구성</h3><p>장면에 사진·글자·카메라 넣고 꾸미기</p></div>
+    <div class="card"><h3>브랜드</h3><p>교회 이름·로고·색, 이름 자막 모양</p></div>
+    <div class="card"><h3>AI</h3><p>말로 프로그램 고쳐 달라고 하기 (Claude 필요)</p></div>
+    <div class="card" style="background:var(--ink);color:var(--cream)"><h3>사용법</h3><p style="color:rgba(244,239,230,.75)">위쪽 [사용법] 단추 — 그림 설명서</p></div>
+  </div>
+  <aside class="notes">처음에는 빨간 테두리 세 탭(연결·방송·자막)만 알면 됩니다. 브랜드는 한 번 정하면 대기 화면·섬네일·이름 자막에 모두 적용됩니다.</aside>
+</section>
+
+<section class="slide" data-title="핸드폰이 카메라가 됩니다">
+  <div class="split phoneR">
+    <div>
+      <p class="kicker">핸드폰 카메라 · [연결] 탭</p>
+      <h2>QR 한 번 찍으면<br>핸드폰이 카메라</h2>
+      <div class="cards" style="grid-template-columns:repeat(3,1fr);margin-top:30px">
+        <div class="card"><div class="n">1</div><h3>QR 찍기</h3><p>[연결] 탭의 QR을 핸드폰 <b>기본 카메라</b>로</p></div>
+        <div class="card"><div class="n">2</div><h3>카메라로 쓰기</h3><p>"이 핸드폰을 카메라로 쓰기" 누르기</p></div>
+        <div class="card"><div class="n">3</div><h3>끝</h3><p>왼쪽 "들어오는 카메라"에 나타납니다</p></div>
+      </div>
+      <p class="dim" style="font-size:30px;margin-top:30px">카카오톡 안에서 열면 카메라가 안 됩니다. 핸드폰은 <b>충전기를 꽂고, 화면 꺼짐을 끄고,</b> 삼각대에.</p>
+    </div>
+    <div class="phone" style="width:330px;justify-self:center"><img src="img/phone_cam.jpg" alt="핸드폰 카메라 화면"></div>
+  </div>
+  <aside class="notes">핸드폰 두 대를 쓰면 강단과 회중석을 따로 잡을 수 있습니다. 안드로이드는 PC에서 확대·밝기도 조절합니다. 아이폰은 PC의 "사람 따라가기"를 쓰세요.</aside>
+</section>
+
+<section class="slide" data-title="장면과 자막">
+  <p class="kicker">장면 · 자막</p>
+  <h2 style="font-size:70px">누르면 장면이 바뀌고, PPT 글자가 자막이 됩니다</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:10px">
+    <div><div class="shot"><img src="img/pgm_camsub.jpg" alt="카메라와 자막 장면"></div><p style="margin:18px 0 0;font-weight:700">카메라 + 자막 <span class="dim" style="font-weight:500">— 설교·찬양</span></p></div>
+    <div><div class="shot"><img src="img/pgm_pptcam.jpg" alt="PPT와 작은 카메라 장면"></div><p style="margin:18px 0 0;font-weight:700">PPT + 작은 카메라 <span class="dim" style="font-weight:500">— 말씀 본문·광고</span></p></div>
+  </div>
+  <p style="font-size:31px;margin-top:20px;font-weight:600">장면 <span class="key">1</span>~<span class="key">7</span> &nbsp;·&nbsp; 자막·PPT 넘기기 <span class="key">→</span> <span class="key">←</span> &nbsp;·&nbsp; 발표용 클리커도 됩니다</p>
+  <aside class="notes">대기 화면, 카메라, 카메라+자막, PPT+작은 카메라, 마침 화면 등이 미리 만들어져 있습니다. 파워포인트 슬라이드 쇼를 넘기면 그 쪽 글자가 자막으로 나옵니다(윈도우 파워포인트). PPT 화면은 [연결] 탭의 [PPT가 나오는 화면 선택]으로 연결합니다.</aside>
+</section>
+
+<section class="slide" data-title="리모컨과 설교자 화면">
+  <div class="split" style="grid-template-columns:.55fr 1.45fr">
+    <div class="phone" style="width:340px;justify-self:center"><img src="img/phone_remote.png" alt="핸드폰 리모컨 화면"></div>
+    <div>
+      <p class="kicker">핸드폰 리모컨 · 설교자 화면</p>
+      <h2>자리에서 일어나지 않고</h2>
+      <ul class="big">
+        <li>핸드폰으로 <b>장면 바꾸기·자막 넘기기</b><small>PPT 넘기기, 음악 켜고 끄기, 방송 시작·종료까지</small></li>
+        <li><b>리모컨 QR</b>은 경고 화면 없이 바로<small>[연결] 탭의 리모컨 QR. 여러 사람이 함께 써도 됩니다</small></li>
+        <li><b>설교자 화면</b><small>강단 태블릿에 시계·지금 자막·다음 슬라이드·보낸 말. 위쪽 [설교자에게]로 말 보내기</small></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">방송 담당자가 회중석에 앉아서도 진행할 수 있습니다. "설교자에게"로 "5분 남았습니다" 같은 말을 강단 화면에 띄웁니다.</aside>
+</section>
+
+<section class="slide" data-title="찬양·말씀 파일 준비">
+  <p class="kicker">찬양 · 말씀 자막 ① 파일 준비</p>
+  <h2 style="font-size:70px">이 폴더에 모아 두세요</h2>
+  <div style="display:grid;grid-template-columns:.95fr 1.05fr;gap:50px;margin-top:50px;align-items:start">
+    <div class="tree"><i>내 PC ›</i> <b>문서</b>
+└ <b>쉬운방송자료</b>
+   ├ <b>찬송가</b>   <i>찬송가.zip</i>
+   ├ <b>복음성가</b> <i>주님의 사랑.txt …</i>
+   └ <b>성경</b>     <i>개역개정.txt</i></div>
+    <table class="cmp" style="font-size:31px">
+      <thead><tr><th>자료</th><th>파일 모양</th></tr></thead>
+      <tbody>
+        <tr><td>찬송가</td><td style="color:var(--ink)"><b>장 번호.txt</b>(예: 305.txt)를 묶은 <b>ZIP</b></td></tr>
+        <tr><td>복음성가</td><td style="color:var(--ink)">곡마다 <b>TXT 하나</b>, 파일 이름 = 제목<br>(묶은 ZIP도 됨)</td></tr>
+        <tr><td>성경</td><td style="color:var(--ink)">한 줄에 한 절 <b>TXT</b><br>"창1:1 태초에 하나님이…"</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="dim" style="font-size:28px;margin-top:30px">폴더 이름은 정해진 것이 아니라 <b>찾기 쉽게 권하는 이름</b>입니다. 가사·본문은 저작권이 있어 프로그램에 넣지 않았습니다 — <b>교회가 가진 파일</b>을 씁니다.</p>
+  <aside class="notes">TXT는 보통 저장(UTF-8)이든 예전 한글 저장(ANSI)이든 모두 읽습니다. 복음성가 TXT 안에서는 빈 줄로 나눈 곳과 두 줄마다 자막 한 장이 됩니다. 사도신경·교독문·광고처럼 짧은 글은 파일 없이 [자막] 탭 "새로 넣기"에 붙여넣어도 됩니다.</aside>
+</section>
+
+<section class="slide" data-title="찬양·말씀 불러오기와 쓰기">
+  <div class="split" style="grid-template-columns:1.3fr .7fr;align-items:start">
+    <div>
+      <p class="kicker">찬양 · 말씀 자막 ② 불러오기 · [자막] 탭</p>
+      <h2 style="font-size:68px">한 번 불러오면<br>계속 남습니다</h2>
+      <ul class="big">
+        <li>[자막] 탭 맨 아래 <b>"파일 불러오기"</b><small><b>[찬송가 · 성경 불러오기]</b> 또는 <b>[복음성가 불러오기]</b> → 쉬운방송자료 폴더에서 고르기 (여러 개 한꺼번에)</small></li>
+        <li>찾기 → <b>[담기]</b>로 오늘 예배 순서 만들기<small>찬송가는 장 번호(305), 성경은 "요 3:16-18"</small></li>
+        <li>예배 중에는 <span class="key">→</span> 로 한 장씩<small>핸드폰 리모컨, 설교자 화면에서도 넘깁니다</small></li>
+      </ul>
+      <p style="font-size:26px;margin:6px 0 0" class="dim">불러온 자료가 저장되는 곳 (원본 파일은 지워도 됩니다, 새 버전을 설치해도 남습니다)</p>
+      <p style="margin:10px 0 0"><span class="path">윈도우 C:\Users\(내 이름)\AppData\Local\EasyLive\data\library</span></p>
+      <p style="margin:10px 0 0"><span class="path">맥 ~/Library/Application Support/EasyLive/data/library</span></p>
+    </div>
+    <div class="shot" style="max-width:350px;justify-self:center;height:860px"><img src="img/tab_cue.png" alt="자막 탭의 파일 불러오기" style="height:100%;object-fit:cover;object-position:bottom"></div>
+  </div>
+  <aside class="notes">자료는 이 PC에만 저장되고 인터넷으로 나가지 않습니다. 찬송가는 가사를 고칠 수 있고 [원래 가사로]로 되돌릴 수 있습니다.</aside>
+</section>
+
+<section class="slide" data-title="주일 아침 순서">
+  <p class="kicker">주일 아침 순서</p>
+  <h2>예배 30분 전부터</h2>
+  <div class="timeline">
+    <div class="tl"><div class="t">30분 전</div><div class="bar"></div><b>켜기</b><span>쉬운방송 아이콘<br>핸드폰 QR 찍기</span></div>
+    <div class="tl"><div class="t">20분 전</div><div class="bar"></div><b>점검</b><span>[방송 전 점검]<br>빨강·노랑 고치기</span></div>
+    <div class="tl"><div class="t">10분 전</div><div class="bar"></div><b>시작</b><span>대기 화면 + 준비 찬양<br>[유튜브 방송 시작]</span></div>
+    <div class="tl"><div class="t">예배</div><div class="bar"></div><b>진행</b><span>장면·자막 넘기기<br>음악은 저절로 줄어듦</span></div>
+    <div class="tl"><div class="t">끝</div><div class="bar"></div><b>마치기</b><span>마침 화면 → [방송 종료]<br>PC 녹화 저장 확인</span></div>
+  </div>
+  <aside class="notes">자막 순서는 토요일에 미리 담아 두면 주일 아침이 편합니다.</aside>
+</section>
+
+<section class="slide" data-title="안정적인 운영 습관">
+  <p class="kicker">안정적으로 운영하기</p>
+  <h2>이 다섯 가지만 지키세요</h2>
+  <div class="cards" style="grid-template-columns:repeat(5,1fr);margin-top:50px">
+    <div class="card hot"><div class="n" style="background:var(--red)">1</div><h3>랜선</h3><p>PC는 유선, 와이파이는 핸드폰만</p></div>
+    <div class="card"><div class="n">2</div><h3>방송 전 점검</h3><p>시작 20분 전, 초록불 확인</p></div>
+    <div class="card"><div class="n">3</div><h3>창 최소화 금지</h3><p>쉬운방송 창을 내리면 방송이 멈춥니다</p></div>
+    <div class="card"><div class="n">4</div><h3>유튜브는 144p</h3><p>음악만 쓰니 화질은 낮게</p></div>
+    <div class="card"><div class="n">5</div><h3>핸드폰 충전</h3><p>충전기 꽂고, 화면 꺼짐 끄기</p></div>
+  </div>
+  <p class="lead" style="margin-top:60px">그리고 — 처음 몇 주는 주일 전에 <b class="r">테스트 녹화</b>로 연습.</p>
+  <aside class="notes">창 최소화: 다른 창으로 가려지는 것은 괜찮지만, 작업 표시줄로 내리면 화면 그리기가 멈춰 방송도 멈춥니다.</aside>
+</section>
+
+<!-- ============ 7. 실습 ============ -->
+<section class="slide darkbg" data-title="7 · 실습">
+  <div style="position:absolute;left:130px;top:260px">
+    <p class="kicker">7 · 실습</p>
+    <h1 style="font-size:124px">직접<br>해 봅시다</h1>
+    <p class="lead" style="margin-top:40px">노트북 · 핸드폰 · 충전기를 꺼내 주세요.</p>
+  </div>
+  <div class="secnum">7</div>
+  <aside class="notes">세미나장 와이파이에 노트북과 핸드폰을 함께 연결하도록 안내합니다. 손님용 와이파이가 기기끼리 막혀 있으면, 한 사람의 핸드폰 핫스팟에 노트북과 다른 핸드폰을 함께 붙여 실습합니다.</aside>
+</section>
+
+<section class="slide" data-title="실습 순서">
+  <p class="kicker">실습 순서 · 약 40분</p>
+  <h2>여섯 걸음</h2>
+  <div class="cards tight" style="margin-top:34px">
+    <div class="card"><div class="n">1</div><h3>설치 · 10분</h3><p>홈페이지 → 내 컴퓨터에 맞는 파일 → 설치 → 아이콘 켜기</p></div>
+    <div class="card"><div class="n">2</div><h3>카메라 연결 · 5분</h3><p>[연결] 탭 QR → "이 핸드폰을 카메라로 쓰기"</p></div>
+    <div class="card"><div class="n">3</div><h3>장면 · 자막 · 5분</h3><p>숫자 1~7로 장면, 자막 칸에 쓰고 [자막 바꾸기]</p></div>
+    <div class="card"><div class="n">4</div><h3>리모컨 · 5분</h3><p>다른 핸드폰으로 리모컨 QR → 장면 바꾸기</p></div>
+    <div class="card hot"><div class="n" style="background:var(--red)">5</div><h3>점검 · 녹화 · 10분</h3><p>[방송 전 점검] → [테스트 녹화] 1분 → 파일 열어 보기</p></div>
+    <div class="card"><div class="n">6</div><h3>집에서 · 숙제</h3><p>유튜브 실시간 스트리밍 켜기 → 스트림 키 넣기</p></div>
+  </div>
+  <aside class="notes">한 단계씩 함께 갑니다. 막힌 분은 손을 들어 주세요. 옆 사람과 짝을 지어 서로 도와주면 빠릅니다.</aside>
+</section>
+
+<section class="slide" data-title="실습 2·3 따라 하기">
+  <p class="kicker">실습 2 · 3 — 카메라, 장면, 자막</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:10px;align-items:start">
+    <div>
+      <h3 style="font-size:52px">카메라 연결</h3>
+      <ol class="legend" style="margin-top:24px">
+        <li>오른쪽 <b>[연결]</b> 탭</li>
+        <li>맨 위 상자가 <b>초록</b>인지 보기<small>빨강이면 [방화벽 열기]</small></li>
+        <li>핸드폰 기본 카메라로 <b>QR</b> 찍기</li>
+        <li>경고 화면 → <b>고급 → 이동</b></li>
+        <li><b>"이 핸드폰을 카메라로 쓰기"</b></li>
+      </ol>
+    </div>
+    <div>
+      <h3 style="font-size:52px">장면과 자막</h3>
+      <ol class="legend" style="margin-top:24px">
+        <li>키보드 <span class="key">2</span> → "카메라 + 자막"</li>
+        <li>아래 자막 칸에 <b>"요한복음 3:16"</b></li>
+        <li><b>[자막 바꾸기]</b> → 방송 화면에 자막</li>
+        <li><b>[자막 끄기]</b>, 키보드 <span class="key">1</span> → 대기 화면</li>
+        <li>이름 칸에 <b>내 이름</b> → [이름 자막 띄우기]</li>
+      </ol>
+    </div>
+  </div>
+  <aside class="notes">카메라가 왼쪽 "들어오는 카메라"에 보이면 성공입니다. 자막은 Ctrl+Enter로도 바로 띄웁니다.</aside>
+</section>
+
+<section class="slide" data-title="실습 5 점검과 연습 녹화">
+  <div class="split r" style="grid-template-columns:1.15fr 1fr">
+    <div class="shot"><img src="img/ready_bar.png" alt="방송 준비 표시줄과 방송 전 점검 단추" style="border-radius:16px"></div>
+    <div>
+      <p class="kicker">실습 5 — 점검과 연습 녹화</p>
+      <h2 style="font-size:68px">유튜브로 나가지 않는<br>연습</h2>
+      <ol class="legend">
+        <li>노란 <b>[방송 전 점검]</b><small>15초 기다리며 마이크에 말하기</small></li>
+        <li>위쪽 <b>[테스트 녹화]</b> → 1분 동안 장면·자막 바꿔 보기</li>
+        <li><b>[■ 녹화 종료]</b> → [방송] 탭 <b>[폴더 열기]</b></li>
+        <li>녹화 파일을 열어 <b>소리와 화면</b> 확인</li>
+      </ol>
+    </div>
+  </div>
+  <aside class="notes">세미나장 인터넷은 여러 사람이 나눠 쓰므로 점검에서 노란색이 나와도 괜찮습니다. 교회에 돌아가서 다시 눌러 보세요. 녹화 폴더는 [방송] 탭의 "녹화 저장 위치"에서 바꿀 수 있습니다.</aside>
+</section>
+
+<section class="slide" data-title="자주 묻는 질문">
+  <p class="kicker">자주 묻는 질문</p>
+  <h2>이럴 땐 이렇게</h2>
+  <div class="cards two tight" style="margin-top:24px;gap:22px">
+    <div class="card hot"><h3>PC는 랜선, 핸드폰은 와이파이 — 되나요?</h3><p>네. <b>같은 공유기</b>에 붙어 있으면 됩니다. 손님용 와이파이나 다른 공유기의 와이파이는 안 될 수 있습니다.</p></div>
+    <div class="card"><h3>핸드폰이 연결되지 않아요</h3><p>핸드폰이 데이터(LTE)로 되어 있지 않은지. [연결] 탭 맨 위가 빨간색이면 [방화벽 열기].</p></div>
+    <div class="card"><h3>소리가 두 번 들려요(울려요)</h3><p>음향 믹서와 핸드폰 마이크가 함께 켜져 있습니다. 하나만 켜세요.</p></div>
+    <div class="card"><h3>방송이 밀린다고 나와요</h3><p>[방송 전 점검]을 눌러 보세요. 와이파이라면 랜선을. 화질은 저절로 낮춥니다.</p></div>
+    <div class="card"><h3>방송이 끝까지 안 됐어요</h3><p>녹화 폴더의 "예배녹화" 파일을 유튜브에 올리세요. 송출 기록으로 원인도 찾을 수 있습니다.</p></div>
+    <div class="card"><h3>새 버전은 어떻게 받나요?</h3><p>홈페이지에서 다시 받아 설치. 장면·설정·찬송 자료는 그대로 남습니다.</p></div>
+  </div>
+  <aside class="notes">교회 와이파이 공유기(인터넷 회사 공유기) 뒤에 또 다른 공유기를 달아 와이파이를 쓰는 경우가 많습니다. 이때 PC가 앞 공유기에 랜선으로, 핸드폰이 뒤 공유기 와이파이에 붙으면 서로 못 찾습니다. 뒤 공유기를 "AP(브리지) 모드"로 바꾸거나 PC와 핸드폰을 같은 공유기에 붙이세요.</aside>
+</section>
+
+<!-- ============ 8. 왜 무료인가 ============ -->
+<section class="slide darkbg" data-title="왜 무료로 나누나요">
+  <div style="position:absolute;left:130px;top:150px;right:130px">
+    <p class="kicker">8 · 왜 무료로 나누나요</p>
+    <h1 style="font-size:104px">방송은 큰 교회만의<br>일이 아니어야 합니다</h1>
+    <div class="cards" style="margin-top:60px">
+      <div class="card"><h3 style="color:var(--amber)">작은 교회의 현실</h3><p>장비도, 담당자도 없어 예배를 온라인으로 나누지 못하는 미자립·개척 교회가 많습니다.</p></div>
+      <div class="card"><h3 style="color:var(--amber)">방송은 돌봄입니다</h3><p>병상의 성도, 멀리 있는 가족, 교회를 떠난 이에게 예배를 보내는 통로입니다.</p></div>
+      <div class="card"><h3 style="color:var(--amber)">그래서 값 없이</h3><p>미자립 교회를 위해 만들었습니다. 값도, 광고도, 회원 가입도 없이 나눕니다.</p></div>
+    </div>
+    <p style="font-size:40px;font-weight:700;margin-top:56px;color:rgba(244,239,230,.85)">"너희가 거저 받았으니 거저 주라" <span style="font-size:30px;color:rgba(244,239,230,.55)">— 마태복음 10:8</span></p>
+  </div>
+  <aside class="notes">이 프로그램을 만든 마음을 나눕니다. 주변의 작은 교회에 꼭 전해 달라고 부탁합니다. 써 보시고 불편한 점을 알려 주시는 것이 가장 큰 도움입니다.</aside>
+</section>
+
+<section class="slide darkbg" data-title="함께해요">
+  <div style="display:grid;grid-template-columns:1fr auto;gap:80px;align-items:center;height:100%">
+    <div>
+      <p class="kicker">함께해요</p>
+      <h1 style="font-size:116px">궁금한 것은<br>카톡방에서</h1>
+      <p class="lead" style="margin-top:36px">쓰다가 막히는 점, 바라는 기능을 나눠 주세요.<br>새 버전 소식도 이곳에서 알려 드립니다.</p>
+      <p style="font-size:34px;margin-top:50px;color:rgba(244,239,230,.75)">목회ai연구소 · 쉬운방송 · backhung65-cpu.github.io/easy-live</p>
+    </div>
+    <div style="text-align:center">
+      <div class="qr" style="background:#fee500"><img src="img/qr_kakao.svg" alt="목회ai연구소 카톡방 QR"></div>
+      <p style="font-size:30px;font-weight:800;margin:24px 0 0">목회ai연구소 카톡방</p>
+    </div>
+  </div>
+  <aside class="notes">질문을 받습니다. 실습에서 막힌 분은 끝나고 함께 봐 드립니다.</aside>
+</section>
+
+</div>
+<div id="hud"><div id="bar"></div></div>
+<div id="num"></div>
+<div id="help">← → 넘기기 · F 전체 화면 · N 발표 메모 · B 화면 가리기</div>
+<div id="notes"></div>
+<div id="black"></div>
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')], stage = document.getElementById('stage');
+  let i = 0;
+  // 1920×1080을 창 크기에 맞게
+  const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(-50%, -50%) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+  const notes = document.getElementById('notes');
+  function show(n) {
+    const v = slides[i].querySelector('video'); if (v) v.pause();
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.getElementById('num').textContent = `${i + 1} / ${slides.length}`;
+    const a = slides[i].querySelector('aside.notes');
+    notes.innerHTML = `<b>${i + 1}. ${slides[i].dataset.title}</b> — ${a ? a.innerHTML : ''}`;
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch {}
+  }
+  let typed = '';
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'VIDEO' && e.key === ' ') return;
+    const k = e.key;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k) && !(k === 'Enter' && typed)) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); show(i - 1); }
+    else if (k === 'Home') show(0); else if (k === 'End') show(slides.length - 1);
+    else if (k === 'f' || k === 'F' || k === 'F5') { e.preventDefault(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+    else if (k === 'n' || k === 'N') notes.classList.toggle('on');
+    else if (k === 'b' || k === 'B' || k === '.') { const b = document.getElementById('black'); b.style.display = b.style.display === 'block' ? 'none' : 'block'; }
+    else if (/^[0-9]$/.test(k)) { typed += k; clearTimeout(window.__t); window.__t = setTimeout(() => typed = '', 1500); }
+    if (k === 'Enter' && typed) { show(Number(typed) - 1); typed = ''; }
+  });
+  // 화면을 누르면 다음 장 (영상·링크는 제외), 오른쪽 단추는 이전 장
+  document.addEventListener('click', e => { if (e.target.closest('video, a, button')) return; show(i + 1); });
+  document.addEventListener('contextmenu', e => { e.preventDefault(); show(i - 1); });
+  setTimeout(() => document.getElementById('help').style.opacity = 0, 6000);
+  const start = parseInt(location.hash.slice(1), 10);
+  show(isFinite(start) ? start - 1 : 0);
+})();
+</script>
+</body>
+</html>
